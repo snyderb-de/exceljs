@@ -7,7 +7,7 @@ archive consumers.
 
 - Upstream: <https://github.com/exceljs/exceljs>
 - Upstream base: `v4.4.0`
-- Package release: `exceljs@4.4.0-projectx.1`
+- Package release: `exceljs@4.4.0-projectx.2`
 - Node.js floor: 24
 
 The release updates these runtime dependencies:
@@ -15,6 +15,11 @@ The release updates these runtime dependencies:
 - `archiver@8.0.0`
 - `unzipper@0.12.5`
 - `uuid@11.1.1`
+
+Revision `4.4.0-projectx.1` remains immutable. Revision
+`4.4.0-projectx.2` preserves its reviewed writer, StreamBuf, and model-readiness
+contracts while using Node's native async iteration for ZIP parser entries.
+This prevents one-buffer input completion from hiding parser-buffered entries.
 
 ## Changed files
 
@@ -47,9 +52,11 @@ nix develop ../projectx -c npm audit --omit=dev
 
 The verified upstream `v4.4.0` baseline currently has 39 full-lint errors, one
 streaming-reader issue-1328 integration failure, and one deprecated
-`createInputStream` TypeScript test failure under this environment. Release
-review accepts only identical upstream-baseline results; changed files and fork
-contracts must remain clean.
+`createInputStream` TypeScript test failure under this environment. Revision
+`4.4.0-projectx.2` resolves issue-1328 through the same parser-startup fix, so
+that integration test must pass. Release review accepts only the remaining
+identical upstream-baseline results; changed files and fork contracts must
+remain clean.
 
 ## Maintenance
 

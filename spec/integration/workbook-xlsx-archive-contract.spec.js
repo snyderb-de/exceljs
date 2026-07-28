@@ -81,6 +81,24 @@ describe('XLSX reviewed archive contracts', () => {
     expect(loaded.getWorksheet('Stream').getCell('A1').value).to.equal('safe');
   });
 
+  it('reads one-buffer document output through the streaming reader', async () => {
+    const source = new ExcelJS.Workbook();
+    source.addWorksheet('One Buffer').addRow(['safe']);
+    const bytes = await source.xlsx.writeBuffer({
+      zip: {compression: 'STORE'},
+    });
+    const reader = new ExcelJS.stream.xlsx.WorkbookReader(
+      Readable.from(Buffer.from(bytes))
+    );
+    const facts = [];
+    for await (const worksheet of reader) {
+      for await (const row of worksheet) {
+        facts.push({name: worksheet.name, value: row.getCell(1).value});
+      }
+    }
+    expect(facts).to.deep.equal([{name: 'One Buffer', value: 'safe'}]);
+  });
+
   it('defers reordered worksheets until workbook metadata is ready', async () => {
     const source = new ExcelJS.Workbook();
     source.addWorksheet('Reordered').addRow(['safe']);
