@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const {PassThrough} = require('stream');
 
 const StreamBuf = verquire('utils/stream-buf');
 const StringBuf = verquire('utils/string-buf');
@@ -25,6 +26,15 @@ describe('StreamBuf', () => {
     const chunk = stream.read();
     expect(chunk instanceof Buffer).to.be.ok();
     expect(chunk.toString('UTF8')).to.equal('Hello, World!');
+  });
+
+  it('returns the destination when piping', async () => {
+    const source = new StreamBuf();
+    const destination = new PassThrough();
+
+    expect(source.pipe(destination)).to.equal(destination);
+    await source.write('Hello, World!');
+    expect(destination.read().toString('UTF8')).to.equal('Hello, World!');
   });
 
   it('signals end', done => {
